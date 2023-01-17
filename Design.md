@@ -6,14 +6,17 @@
 * Build a general purpose operating system
 * To include a native advanced coding language as the shell
 
-File System
+## Architecture
+* Use a micro-kernel architecture
+
+## File System
 * main categories at top level e.g. drivers
 * sub-categorisation is defined by high level categories e.g. storage/intel/
 * documentation for all categories
 * files advertise their structure, search terms and any text blocks for full text search
 * keep to 3-4 levels deep
 
-Shell
+## Shell
 * Shell is a series of rust functions
 * Don't duplicate built in rust functions (just call them!)
 * Duplicate standard linux shell apps e.g. cat, tail, head, grep, find as rust functions with better names (no abbreviations)
@@ -26,6 +29,6 @@ Shell
 * You can put a function in a module
 * By default all functions you write are in your own username module e.g. luke. but you could choose to put your functions/modules in the global module
 
-Multi-Tasking
+## Multi-Tasking
 * Support async/await multi-threading
 * Support rust threads
