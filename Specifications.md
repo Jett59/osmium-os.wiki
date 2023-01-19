@@ -1,4 +1,4 @@
-Aarch64 multiboot: https://wiki.xenproject.org/wiki/Xen_ARM_with_Virtualization_Extensions/Multiboot
+Aarch64 documentation: https://developer.arm.com/documentation/102374/latest/
 
 Amd64 vol2: https://www.amd.com/system/files/TechDocs/24593.pdf
 
