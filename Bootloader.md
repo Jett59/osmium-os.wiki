@@ -10,7 +10,7 @@ The primary bootloader configuration file will be found at /boot/osmium/boot.tom
 
 * timeout (integer): the amount of time (in seconds) the bootloader screen is displayed.
 * default (string): the default OS entry to boot if none is selected by the user.
-* <entry>.kernel (string): the (absolute) path on this device to the kernel binary for this entry, using / as a separator.
+* \<entry\>.kernel (string): the (absolute) path on this device to the kernel binary for this entry, using / as a separator.
 
 ## Boot Protocol
 
