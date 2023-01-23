@@ -110,6 +110,8 @@ enum MemoryMapEntryType {
 
 Out of all of the entry types, the only one which is freely usable is the Available type. EfiRuntime is required to remain in memory (according to the UEFI spec), AcpiReclaimable may be used after ACPI is enabled, Kernel is memory used by the kernel image and Reserved is anything else (off limits).
 
+All memory which the bootloader allocates for the kernel's info (the memory map itself, page tables etc.) is marked as Kernel by the bootloader (this makes it unnecessary for the kernel to know the physical addresses of any of these structures).
+
 ##### Frame Buffer Tag
 
 ```rust
