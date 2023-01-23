@@ -18,7 +18,7 @@ There are two parts to this section: the state of the machine upon kernel entry 
 
 ### Machine State
 
-The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places, boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. There will always be a valid stack, aligned to the necessary boundaries and set up in a way which is compatible with the platform's ABI, enabling the kernel entrypoint to be written in a high-level language.
+The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places (according to the ELF headers), boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. There will always be a valid stack, aligned to the necessary boundaries and set up in a way which is compatible with the platform's ABI, enabling the kernel entrypoint to be written in a high-level language.
 
 #### Aarch64 Machine State
 
@@ -28,4 +28,105 @@ Anything not specified here has an unknown value.
 
 ### Boot Request Protocol
 
-TODO
+There will be a section in the ELF binary named .boot_requests, which must be marked as at least allocated, readable and writeable. This will contain a series of structures, each aligned to an eight-byte boundary, each of differing length. Some request tags will be requests of the environment (I.E. no information must be placed in the request), some will be information requests which have space in the binary for the bootloader to drop the information and some will be information requests with the data in some region of memory designated through a pointer placed in the tag. The region where these additional pieces of information are stored shall be in some space after the end of the kernel's memory. Since this position may be (more-or-less) anywhere in the address space above the kernel, it is adviseable to either not use the virtual memory after the kernel, or else to unmap this region when all information has been read from it.
+
+#### Boot Request Tags
+
+Each tag will begin with the following structure:
+
+```rust
+#[repr(C, align(8))]
+struct BootRequestTag {
+    tag_type: BootRequestTagType,
+    size: u16, // Including the eight-byte alignment
+    flags: u16,
+}
+
+#[repr(u32)]
+enum BootRequestTagType {
+    StackPointer = 0,
+    MemoryMap = 1,
+    FrameBuffer = 2,
+}
+```
+
+Currently the only flag which is defined is bit 0, which means required (1) or optional(0). If a tag is marked as optional and the bootloader doesn't recognise it or is unable to provide it for another reason it will not modify the tag structure. If it is able to fulfil the request it will set this flag to 0.
+
+##### Stack Pointer Tag
+
+This tag informs the bootloader where the stack is in memory.
+
+```rust
+#[repr(C, align(8))]
+struct StackPointerTag {
+    tag_type: BootRequestTagType, // = BootRequestTagType::StackPointer
+    size: u16, // = 24 (64-bit) or 16 (32-bit)
+    flags: u16,
+    base: *mut u8,
+    memory_size: usize,
+}
+```
+
+base is the pointer to the first byte of the space reserved for the stack and memory_size specifies the length of this memory region. If the platform has a growing down stack, the stack pointer will be set to base + memory_size upon kernel entry, whereas it would simply be base on a growing-up stack (if there is such an architecture).
+
+While it is legal to specify that this tag is optional, it doesn't really make sense and therefore shouldn't be used (although the kernel should still load if this flag is set).
+
+This tag does not get written by the bootloader since it doesn't request any information.
+
+##### Memory Map Tag
+
+```rust
+#[repr(C, align(8))]
+struct MemoryMapTag {
+    tag_type: BootRequestTagType, // = BootRequestTagType::MemoryMap
+    size: u16, // = 24 (64-bit) or 16 (32-bit)
+    flags: u16,
+    base: *mut u8,
+    memory_size: usize,
+}
+```
+
+This tag requests that the bootloader find the memory map for the current system and provide the kernel with a pointer to it through this tag. Upon kernel entry, base will point to the memory map (in the virtual address space) and memory_size will give the size of this region (and must therefore be a multiple of the entry size).
+
+Each entry in this region has the following structure:
+
+```rust
+#[repr(C)]
+struct MemoryMapEntry {
+    address: *mut u8,
+    size: usize,
+    type: MemoryMapEntryType,
+}
+
+#[repr(u32)]
+enum MemoryMapEntryType {
+    Reserved = 0,
+    Available = 1,
+    EfiRuntime = 2,
+    AcpiReclaimable = 3,
+    Kernel = 4,
+}
+```
+
+Out of all of the entry types, the only one which is freely usable is the Available type. EfiRuntime is required to remain in memory (according to the UEFI spec), AcpiReclaimable may be used after ACPI is enabled, Kernel is memory used by the kernel image and Reserved is anything else (off limits).
+
+##### Frame Buffer Tag
+
+```rust
+#[repr(C, align(8))]
+struct MemoryMapTag {
+    tag_type: BootRequestTagType, // = BootRequestTagType::FrameBuffer
+    size: u16, // 40 (64-bit) or 32 (32-bit)
+    flags: u16,
+    address: usize,
+    width: u32,
+    height: u32,
+    pitch: u32,
+    bits_per_pixel: u32,
+    red_byte: u8,
+    green_byte: u8,
+    blue_byte: u8,
+}
+```
+
+This tag requests that the bootloader find a framebuffer with the prefered specifications (width, height and bits per pixel). If any of these three fields are zero, this indicates that the kernel doesn't care and the bootloader will simply pick one. width and height are expressed in pixels, but pitch is in bytes. address is the physical address of the framebuffer. red_byte, green_byte and blue_byte may not be specified here and are simply to make sure the kernel is able to write the pixels correctly. Likewise, pitch is not respected by the bootloader.
