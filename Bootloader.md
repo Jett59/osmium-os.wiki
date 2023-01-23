@@ -6,10 +6,10 @@ The bootloader itself will be a (relatively) simple UEFI application which will 
 
 ## Bootloader Configuration
 
-The primary bootloader configuration file will be found at /boot/osmium/boot.toml on the same device as the bootloader itself. The following section describes the supported keys:
+The primary bootloader configuration file will be found at /boot/osmium/boot.toml on the same device as the bootloader itself. The following section describes the supported keys: (. indicates a section)
 
-* timeout (integer): the amount of time (in seconds) the bootloader screen is displayed.
-* default (string): the default OS entry to boot if none is selected by the user.
+* boot.timeout (integer): the amount of time (in seconds) the bootloader screen is displayed (unless the user presses a key).
+* boot.default (string): the default OS entry to boot if none is selected by the user.
 * \<entry\>.kernel (string): the (absolute) path on this device to the kernel binary for this entry, using / as a separator.
 
 ## Boot Protocol
