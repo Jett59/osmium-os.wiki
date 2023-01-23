@@ -50,7 +50,7 @@ enum BootRequestTagType {
 }
 ```
 
-Currently the only flag which is defined is bit 0, which means required (1) or optional(0). If a tag is marked as optional and the bootloader doesn't recognise it or is unable to provide it for another reason it will not modify the tag structure. If it is able to fulfil the request it will set this flag to 0.
+Currently the only flag which is defined is bit 0, which means required (0) or optional(1). If a tag is marked as optional and the bootloader doesn't recognise it or is unable to provide it for another reason it will not modify the tag structure. If it is able to fulfil the request it will set this flag to 0 (as though it was required). If this flag is zero and the bootloader either doesn't recognise it or can't find the necessary information the bootloader will refuse to boot.
 
 ##### Stack Pointer Tag
 
@@ -69,7 +69,7 @@ struct StackPointerTag {
 
 base is the pointer to the first byte of the space reserved for the stack and memory_size specifies the length of this memory region. If the platform has a growing down stack, the stack pointer will be set to base + memory_size upon kernel entry, whereas it would simply be base on a growing-up stack (if there is such an architecture).
 
-While it is legal to specify that this tag is optional, it doesn't really make sense and therefore shouldn't be used (although the kernel should still load if this flag is set).
+While it is legal to specify that this tag is optional, it doesn't really make sense and therefore this bit should be set to zero (although the kernel should still load if this flag is set).
 
 This tag does not get written by the bootloader since it doesn't request any information.
 
