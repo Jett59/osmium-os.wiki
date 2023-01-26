@@ -18,7 +18,7 @@ There are two parts to this section: the state of the machine upon kernel entry 
 
 ### Machine State
 
-The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places (according to the ELF headers), boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. There will always be a valid stack, aligned to the necessary boundaries and set up in a way which is compatible with the platform's ABI, enabling the kernel entrypoint to be written in a high-level language.
+The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places (according to the ELF headers), boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. There will always be a valid stack, aligned to the necessary boundaries and set up in a way which is compatible with the platform's [Application Binary Interface (ABI)](https://en.wikipedia.org/wiki/Application_binary_interface), enabling the kernel entrypoint to be written in a high-level language.
 
 #### Aarch64 Machine State
 
