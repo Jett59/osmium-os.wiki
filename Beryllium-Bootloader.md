@@ -22,19 +22,17 @@ The machine state is obviously very architecture-specific, however they all will
 
 #### Aarch64 Machine State
 
-Upon entry to the kernel, the [stack pointer (SP)](https://developer.arm.com/documentation/dui0801/a/Overview-of-AArch64-state/Stack-Pointer-register) register (SP_EL1) points to the stack specified in the boot request tags if present, otherwise it is set to the top of the lower-half address space (0x0000ffffffffffff). The MMU is enabled, TTBR0_EL1 points to a zeroed out page and TTBR1_EL1 is initialized to the kernel's address space (this means that the kernel is required to be in the higher-half of memory). TCR_EL1.TG0 and TG1 are initialized to 0b00 and 0b10 respectively (I.E. 4k granularity). TCR_EL1.T0SZ and T1SZ are initialized to 16 (i.e. 48 bit virtual addresses).
+Upon entry to the kernel, the [stack pointer (SP)](https://developer.arm.com/documentation/dui0801/a/Overview-of-AArch64-state/Stack-Pointer-register) register (SP_EL1) points to the stack specified in the boot request tags if present, otherwise it is set to the top of the lower-half address space (0x0001000000000000). The MMU is enabled, TTBR0_EL1 points to some (unknown) layout of memory and TTBR1_EL1 is initialized to the kernel's address space (this means that the kernel is required to be in the higher-half of memory). TCR_EL1.TG0 and TG1 are initialized to 0b00 and 0b10 respectively (I.E. 4k granularity). TCR_EL1.T0SZ and T1SZ are initialized to 16 (i.e. 48 bit virtual addresses).
 
 Anything not specified here has an unknown value.
 
 ### Boot Request Protocol
 
-There will be a section in the ELF binary named .beryllium, which must be marked as at least allocated and readable. This will contain a series of structures, each aligned to an eight-byte boundary, each of differing length. Some request tags will be requests of the environment (I.E. no information must be placed in the request), some will be information requests which have space in the binary for the bootloader to drop the information and some will be information requests with the data in some region of memory designated through a pointer placed in the tag. The region where these additional pieces of information are stored shall be in some space after the end of the kernel's memory. Since this position may be (more-or-less) anywhere in the address space above the kernel, it is adviseable to either not use the virtual memory after the kernel, or else to unmap this region when all information has been read from it.
-
-The .beryllium section will contain a 16-byte signature ("Beryllium Ready!") which identifies this file as a valid Beryllium kernel. Following this signature will be a list of tags extending to the end of the section (each one 8-byte aligned with alignment included in the size).
+There will be a section in the ELF binary named .beryllium, which must be marked as at least allocated and readable. This must begin with the beryllium kernel signature ("Beryllium Ready!"), followed by a series of structures, each aligned to an eight-byte boundary, each of differing length. Some request tags will be requests of the environment (I.E. no information must be placed in the request), some will be information requests which have space in the binary for the bootloader to drop the information and some will be information requests with the data in some region of memory designated through a pointer placed in the tag. The region where these additional pieces of information are stored shall be in some space after the end of the kernel's memory. Since this position may be (more-or-less) anywhere in the address space above the kernel, it is adviseable to either not use the virtual memory after the kernel, or else to unmap this region when all information has been read from it.
 
 #### Boot Request Tags
 
-Each tag will begin with the following structure:
+Each tag begins with the following structure:
 
 ```rust
 #[repr(C, align(8))]
