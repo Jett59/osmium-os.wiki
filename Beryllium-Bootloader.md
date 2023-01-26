@@ -22,7 +22,17 @@ The machine state is obviously very architecture-specific, however they all will
 
 #### Aarch64 Machine State
 
-Upon entry to the kernel, the [stack pointer (SP)](https://developer.arm.com/documentation/dui0801/a/Overview-of-AArch64-state/Stack-Pointer-register) register (SP_EL1) points to the stack specified in the boot request tags if present, otherwise it is set to the top of the lower-half address space (0x0001000000000000). The [memory management unit (MMU)](https://en.wikipedia.org/wiki/Memory_management_unit) is enabled, TTBR0_EL1 [register](https://developer.arm.com/documentation/ddi0595/2021-06/AArch64-Registers) points to some (unknown) layout of memory and TTBR1_EL1 is initialized to the kernel's address space (this means that the kernel is required to be in the higher-half of memory). TCR_EL1.TG0 and TG1 are initialized to 0b00 and 0b10 respectively (I.E. 4k granularity). TCR_EL1.T0SZ and T1SZ are initialized to 16 (i.e. 48 bit virtual addresses).
+Upon entry to the kernel, the [stack pointer (SP)](https://developer.arm.com/documentation/dui0801/a/Overview-of-AArch64-state/Stack-Pointer-register) register (SP_EL1) points to the stack specified in the boot request tags if present, otherwise it is set to the top of the lower-half address space (0x0001000000000000). 
+
+The [memory management unit (MMU)](https://en.wikipedia.org/wiki/Memory_management_unit) is enabled, with the following [registers](https://developer.arm.com/documentation/ddi0595/2021-06/AArch64-Registers) enabled:
+
+* Translation Table Base Register 0 ([TTBR0_EL1](https://developer.arm.com/documentation/ddi0595/2021-06/AArch64-Registers/TTBR0-EL1--Translation-Table-Base-Register-0--EL1-?lang=en)) is in an undefined state and needs to be initialized by the kernel typically for user mode program memory.
+* Translation Table Base Register 1 (TTBR1_EL1) is initialized to the kernel's address space (this means that the kernel is required to be in the higher-half of memory)
+* Translation Control Register ([TCR_EL1](https://developer.arm.com/documentation/ddi0595/2021-06/AArch64-Registers/TCR-EL1--Translation-Control-Register--EL1-?lang=en)) is initialised with:
+  * TG0: 0b00 (4k granularity for TTBR0_EL1)
+  * TG1: 0b10 (4k granularity for TTBR1_EL1)
+  * T0SZ: 16  (48 bit virtual addresses (i.e. 256TB size offset of the memory region addressed by TTBR0_EL1))
+  * T1SZ: 16  (48 bit virtual addresses (i.e. 256TB size offset of the memory region addressed by TTBR1_EL1))
 
 Anything not specified here has an unknown value.
 
