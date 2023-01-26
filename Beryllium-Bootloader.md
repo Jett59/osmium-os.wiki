@@ -1,12 +1,12 @@
-This page details the bootloader design and boot protocol for the Osmium Bootloader. It has been designed for the Aarch64 port with intensions to extend it as the bootloader for x86_64 in the future.
+This page details the design and protocol for the Beryllium bootloader. It has been designed for the Aarch64 port with intensions to extend it as the bootloader for x86_64 in the future.
 
 ## Bootloader Design
 
-The bootloader itself will be a (relatively) simple UEFI application which will prepare the environment and provide the information for the OS kernel. This entails reading the bootloader configuration, reading the kernel, locating all information it needs, initializing the paging and so forth for the kernel and jumping to the kernel binary with all information placed in the appropriate places. See the bootloader protocol and bootloader configuration sections of this page.
+The bootloader itself will be a UEFI application which will prepare the environment and provide the information for the OS kernel. This entails reading the bootloader configuration, reading the kernel, locating all information it needs, initializing the paging and so forth for the kernel and jumping to the kernel binary with all information placed in the appropriate places. See the bootloader protocol and bootloader configuration sections of this page.
 
 ## Bootloader Configuration
 
-The primary bootloader configuration file will be found at /boot/osmium/boot.toml on the same device as the bootloader itself. The following section describes the supported keys: (. indicates a section)
+The primary bootloader configuration file will be found at /boot/beryllium/boot.toml on the same device as the bootloader itself. The following section describes the supported keys: (. indicates a section)
 
 * boot.timeout (integer): the amount of time (in seconds) the bootloader screen is displayed (unless the user presses a key).
 * boot.default (string): the default OS entry to boot if none is selected by the user.
@@ -18,7 +18,7 @@ There are two parts to this section: the state of the machine upon kernel entry 
 
 ### Machine State
 
-The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places (according to the ELF headers), boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. There will always be a valid stack, aligned to the necessary boundaries and set up in a way which is compatible with the platform's [Application Binary Interface (ABI)](https://en.wikipedia.org/wiki/Application_binary_interface), enabling the kernel entrypoint to be written in a high-level language.
+The machine state is obviously very architecture-specific, however they all will include a few common aspects. The kernel will have its sections mapped in the requested places (according to the ELF headers), boot information requests will be filled out and a region of memory will be mapped to hold any kernel information which can't be placed directly into the information requests. This additional area of memory may also include a bit of machine code which was used to finalize the page tables and enter the kernel. The stack (provided through the kernel's bootloader request structures) must be set up in a way which is compatible with the platform's [Application Binary Interface (ABI)](https://en.wikipedia.org/wiki/Application_binary_interface), enabling the kernel entrypoint to be written in a high-level language.
 
 #### Aarch64 Machine State
 
@@ -28,7 +28,9 @@ Anything not specified here has an unknown value.
 
 ### Boot Request Protocol
 
-There will be a section in the ELF binary named .boot_requests, which must be marked as at least allocated, readable and writeable. This will contain a series of structures, each aligned to an eight-byte boundary, each of differing length. Some request tags will be requests of the environment (I.E. no information must be placed in the request), some will be information requests which have space in the binary for the bootloader to drop the information and some will be information requests with the data in some region of memory designated through a pointer placed in the tag. The region where these additional pieces of information are stored shall be in some space after the end of the kernel's memory. Since this position may be (more-or-less) anywhere in the address space above the kernel, it is adviseable to either not use the virtual memory after the kernel, or else to unmap this region when all information has been read from it.
+There will be a section in the ELF binary named .beryllium, which must be marked as at least allocated and readable. This will contain a series of structures, each aligned to an eight-byte boundary, each of differing length. Some request tags will be requests of the environment (I.E. no information must be placed in the request), some will be information requests which have space in the binary for the bootloader to drop the information and some will be information requests with the data in some region of memory designated through a pointer placed in the tag. The region where these additional pieces of information are stored shall be in some space after the end of the kernel's memory. Since this position may be (more-or-less) anywhere in the address space above the kernel, it is adviseable to either not use the virtual memory after the kernel, or else to unmap this region when all information has been read from it.
+
+The .beryllium section will contain a 16-byte signature ("Beryllium Ready!") which identifies this file as a valid Beryllium kernel. Following this signature will be a list of tags extending to the end of the section (each one 8-byte aligned with alignment included in the size).
 
 #### Boot Request Tags
 
