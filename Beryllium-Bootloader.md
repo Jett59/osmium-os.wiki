@@ -105,7 +105,7 @@ Each entry in this region has the following structure:
 struct MemoryMapEntry {
     address: *mut u8,
     size: usize,
-    type: MemoryMapEntryType,
+    memory_type: MemoryMapEntryType,
 }
 
 #[repr(u32)]
@@ -126,7 +126,7 @@ All memory which the bootloader allocates for the kernel's info (the memory map 
 
 ```rust
 #[repr(C, align(8))]
-struct MemoryMapTag {
+struct FrameBufferTag {
     tag_type: BootRequestTagType, // = BootRequestTagType::FrameBuffer
     size: u16, // 40 (64-bit) or 32 (32-bit)
     flags: u16,
