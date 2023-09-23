@@ -33,9 +33,9 @@ The [memory management unit (MMU)](https://en.wikipedia.org/wiki/Memory_manageme
   * TG1: 0b10 (4k granularity for TTBR1_EL1)
   * T0SZ: 16  (48 bit virtual addresses (i.e. 256TB size offset of the memory region addressed by TTBR0_EL1))
   * T1SZ: 16  (48 bit virtual addresses (i.e. 256TB size offset of the memory region addressed by TTBR1_EL1))
-* Memory Access Indirection Register ([MAIR_EL1]()) is initialized with:
-  * Entry 0: 0b00000000
-  * Entry 1: 0b11111111
+* Memory Access Indirection Register ([MAIR_EL1](https://developer.arm.com/documentation/ddi0595/2021-12/AArch64-Registers/MAIR-EL1--Memory-Attribute-Indirection-Register--EL1-?lang=en)) is initialized with:
+  * Entry 0: 0b00000000 (device memory, no gathering, no read-reordering, no early write acknowledgement)
+  * Entry 1: 0b11111111 (Normal memory, Inner and Outer Write-Back Non-transient)
 
 Anything not specified here has an unknown value.
 
