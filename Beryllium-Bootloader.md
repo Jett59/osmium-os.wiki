@@ -160,5 +160,3 @@ struct AcpiTag {
 ```
 
 Requests that the bootloader find the address of the ACPI structures and provide it to the kernel. The address is actually the address of the RSDT or XSDT, not the RSDP, since most of the information in the RSDP is unnecessary to the kernel or can be found through other means.
-
-On 64-bit platforms, the bootloader will use the XSDT pointer if present, otherwise fall back to the RSDT. On 32-bit platforms, it will always use the RSDT.
