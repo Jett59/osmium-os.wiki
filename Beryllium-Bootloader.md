@@ -60,6 +60,7 @@ enum BootRequestTagType {
     StackPointer = 0,
     MemoryMap = 1,
     FrameBuffer = 2,
+    Acpi = 3,
 }
 ```
 
@@ -145,3 +146,19 @@ struct FrameBufferTag {
 ```
 
 This tag requests that the bootloader find a framebuffer with the prefered specifications (width, height and bits per pixel). If any of these three fields are zero, this indicates that the kernel doesn't care and the bootloader will simply pick one. width and height are expressed in pixels, but pitch is in bytes. address is the physical address of the framebuffer. red_byte, green_byte and blue_byte may not be specified here and are simply to make sure the kernel is able to write the pixels correctly. Likewise, pitch is not respected by the bootloader.
+
+##### Acpi Tag
+
+```rust
+#[repr(C, align(8))]
+struct AcpiTag {
+    tag_type: BootRequestTagType, // = BootRequestTagType::Acpi
+    size: u16, // 16 (64-bit) or 12 (32-bit)
+    flags: u16,
+    rsdt: usize,
+}
+```
+
+Requests that the bootloader find the address of the ACPI structures and provide it to the kernel. The address is actually the address of the RSDT or XSDT, not the RSDP, since most of the information in the RSDP is unnecessary to the kernel or can be found through other means.
+
+On 64-bit platforms, the bootloader will use the XSDT pointer if present, otherwise fall back to the RSDT. On 32-bit platforms, it will always use the RSDT.
