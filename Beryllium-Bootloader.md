@@ -11,7 +11,7 @@ The primary bootloader configuration file will be found at /boot/beryllium/boot.
 * boot.timeout (integer): the amount of time (in seconds) the bootloader screen is displayed (unless the user presses a key).
 * boot.default (string): the default OS entry to boot if none is selected by the user.
 * \<entry\>.kernel (string): the (absolute) path on this device to the kernel binary for this entry, using / as a separator.
-* \<entry\>.initramfs (string): the (absolute) path on this device to the initramfs image for this entry, using / as a separator.
+* \<entry\>.initial_ramdisk (string): the (absolute) path on this device to the initial ramdisk file for this entry, using / as a separator.
 
 ## Boot Protocol
 
@@ -64,7 +64,7 @@ enum BootRequestTagType {
     MemoryMap = 1,
     FrameBuffer = 2,
     Acpi = 3,
-    Module = 4,
+    InitialRamdisk = 4,
 }
 ```
 
@@ -165,12 +165,12 @@ struct AcpiTag {
 
 Requests that the bootloader find the address of the ACPI structures and provide it to the kernel. The address is actually the address of the RSDT or XSDT, not the RSDP, since most of the information in the RSDP is unnecessary to the kernel or can be found through other means.
 
-##### Module Tag
+##### Initial Ramdisk Tag
 
 ```rust
 #[repr(C, align(8))]
-struct ModuleTag {
-    tag_type: BootRequestTagType, // = BootRequestTagType::Module
+struct InitialRamdiskTag {
+    tag_type: BootRequestTagType, // = BootRequestTagType::InitialRamdisk
     size: u16, // = 24 (64-bit) or 16 (32-bit)
     flags: u16,
     base: *mut u8,
@@ -178,6 +178,6 @@ struct ModuleTag {
 }
 ```
 
-This tag, together with the initramfs key in the boot configuration, allows a kernel to request a file to be loaded from the disk for OS initialization. It will generally be formatted using some sort of simple filesystem, such as CPIO or USTAR.
+This tag, together with the initial_ramdisk key in the boot configuration, allows a kernel to request a file to be loaded from the disk for OS initialization. It will generally be formatted using some sort of simple filesystem, such as CPIO or USTAR.
 
 `base` gives the (virtual) address where the kernel can find the data, and `file_size` gives the size of the data.
